@@ -278,9 +278,10 @@ impl App {
             }
             Msg::Scanned(Ok(s)) => {
                 self.scanning = false;
-                self.settings.push_recent(&s.root.to_string_lossy());
+                let shown = tildify(&s.root);
+                self.settings.push_recent(&shown);
                 self.settings.save();
-                self.path = s.root.to_string_lossy().into_owned();
+                self.path = shown;
                 let n = s.findings.len();
                 self.moved.clear();
                 self.targets.clear();
@@ -485,6 +486,16 @@ impl App {
 pub fn slug(s: &str) -> String {
     let s: String = s.to_lowercase().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
     s.trim_matches('_').split('_').filter(|x| !x.is_empty()).collect::<Vec<_>>().join("_")
+}
+
+/// /home/me/code/x -> ~/code/x (shorter, and doesn't put your username in screenshots)
+pub fn tildify(p: &std::path::Path) -> String {
+    if let Some(u) = directories::UserDirs::new() {
+        if let Ok(rest) = p.strip_prefix(u.home_dir()) {
+            return format!("~/{}", rest.to_string_lossy());
+        }
+    }
+    p.to_string_lossy().into_owned()
 }
 
 pub fn expand(p: &str) -> PathBuf {

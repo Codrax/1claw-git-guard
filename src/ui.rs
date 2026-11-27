@@ -75,7 +75,8 @@ fn drop_zone(app: &mut App, ui: &mut egui::Ui, sc: &Scheme) {
             ui.horizontal_wrapped(|ui| {
                 ui.add_space((ui.available_width() - 700.0).max(0.0) / 2.0);
                 for r in &app.settings.recent {
-                    if ui.add(sc.tonal(&format!("📁 {}", r.rsplit('/').next().unwrap_or(r)))).on_hover_text(r).clicked() {
+                    let name = r.trim_end_matches('/').rsplit('/').next().unwrap_or(r);
+                    if ui.add(sc.tonal(&format!("📁 {name}"))).on_hover_text(r).clicked() {
                         pick = Some(r.clone());
                     }
                 }
